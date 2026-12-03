@@ -1,4 +1,7 @@
+from sqlalchemy import insert, literal, select
+
 from app import create_app, database
+from models import Book
 
 SAMPLE_BOOKS = [
     ("A Brief History of Time", "Stephen Hawking", "Science", 1988),
@@ -15,16 +18,14 @@ SAMPLE_BOOKS = [
 
 
 def seed(db):
-    with db:
-        for book in SAMPLE_BOOKS:
-            db.execute(
-                """
-                INSERT INTO books (title, author, category, published_year)
-                SELECT ?, ?, ?, ?
-                WHERE NOT EXISTS (SELECT 1 FROM books WHERE title = ? AND author = ?)
-                """,
-                (*book, *book[:2]),
-            )
+    with db.begin():
+        for title, author, category, year in SAMPLE_BOOKS:
+            existing = select(Book.id).where(Book.title == title, Book.author == author)
+            values = select(literal(title), literal(author), literal(category), literal(year))
+            db.execute(insert(Book).from_select(
+                ["title", "author", "category", "published_year"],
+                values.where(~existing.exists()),
+            ))
 
 
 if __name__ == "__main__":

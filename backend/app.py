@@ -1,31 +1,27 @@
 import os
-import sqlite3
 from datetime import date
 from pathlib import Path
 
 from flask import Flask, abort, current_app, g, request
 from flask_cors import CORS
+from sqlalchemy import URL, create_engine, delete, func, or_, select, update
+from sqlalchemy.orm import Session
 from werkzeug.exceptions import HTTPException
+
+from models import Base, Book
 
 
 def database():
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
+        g.db = Session(current_app.extensions["library_engine"])
     return g.db
 
 
-def serialize(row):
-    book = dict(row)
-    book["is_borrowed"] = bool(book["is_borrowed"])
-    return book
-
-
 def get_book(book_id):
-    row = database().execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
-    if row is None:
+    book = database().get(Book, book_id)
+    if book is None:
         abort(404, "Book not found")
-    return serialize(row)
+    return book
 
 
 def json_object():
@@ -62,7 +58,12 @@ def book_fields():
     current_year = date.today().year
     if type(year) is not int or not 1900 <= year <= current_year:
         abort(400, f"Published year must be an integer between 1900 and {current_year}")
-    return title, author, category, year
+    return {
+        "title": title,
+        "author": author,
+        "category": category,
+        "published_year": year,
+    }
 
 
 def create_app(config=None):
@@ -71,13 +72,18 @@ def create_app(config=None):
         DATABASE=os.environ.get("LIBRARY_DB", str(Path(app.instance_path) / "library.sqlite3"))
     )
     app.config.update(config or {})
+    db_path = Path(app.config["DATABASE"])
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    engine = create_engine(URL.create("sqlite", database=str(db_path)))
+    Base.metadata.create_all(engine)
+    app.extensions["library_engine"] = engine
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
     @app.teardown_appcontext
     def close_database(_error):
-        connection = g.pop("db", None)
-        if connection is not None:
-            connection.close()
+        session = g.pop("db", None)
+        if session is not None:
+            session.close()
 
     @app.errorhandler(HTTPException)
     def json_error(error):
@@ -95,50 +101,45 @@ def create_app(config=None):
     def list_books():
         search = request.args.get("search", "").strip()
         category = request.args.get("category", "").strip()
-        rows = database().execute(
-            """
-            SELECT * FROM books
-            WHERE (? = '' OR instr(lower(title), lower(?)) > 0
-                           OR instr(lower(author), lower(?)) > 0)
-              AND (? = '' OR category COLLATE NOCASE = ?)
-            ORDER BY title COLLATE NOCASE, id
-            """,
-            (search, search, search, category, category),
-        )
-        return app.json.response([serialize(row) for row in rows])
+        query = select(Book).order_by(Book.title.collate("NOCASE"), Book.id)
+        if search:
+            query = query.where(or_(
+                func.instr(func.lower(Book.title), func.lower(search)) > 0,
+                func.instr(func.lower(Book.author), func.lower(search)) > 0,
+            ))
+        if category:
+            query = query.where(Book.category.collate("NOCASE") == category)
+        return app.json.response([book.to_dict() for book in database().scalars(query)])
 
     @app.post("/api/books")
     def add_book():
-        fields = book_fields()
+        book = Book(**book_fields())
         db = database()
-        with db:
-            cursor = db.execute(
-                "INSERT INTO books (title, author, category, published_year) VALUES (?, ?, ?, ?)",
-                fields,
-            )
-            book = get_book(cursor.lastrowid)
-        return book, 201
+        with db.begin():
+            db.add(book)
+            db.flush()
+            result = book.to_dict()
+        return result, 201
 
     @app.get("/api/books/<int:book_id>")
     def read_book(book_id):
-        return get_book(book_id)
+        return get_book(book_id).to_dict()
 
     @app.put("/api/books/<int:book_id>")
     def edit_book(book_id):
         fields = book_fields()
         db = database()
-        with db:
-            db.execute(
-                "UPDATE books SET title = ?, author = ?, category = ?, published_year = ? WHERE id = ?",
-                (*fields, book_id),
-            )
-            return get_book(book_id)
+        with db.begin():
+            db.execute(update(Book).where(Book.id == book_id).values(**fields))
+            return get_book(book_id).to_dict()
 
     @app.delete("/api/books/<int:book_id>")
     def delete_book(book_id):
         db = database()
-        with db:
-            deleted = db.execute("DELETE FROM books WHERE id = ? AND is_borrowed = 0", (book_id,))
+        with db.begin():
+            deleted = db.execute(delete(Book).where(
+                Book.id == book_id, Book.is_borrowed.is_(False)
+            ))
             if not deleted.rowcount:
                 get_book(book_id)
                 abort(409, "Return this book before deleting it")
@@ -148,43 +149,27 @@ def create_app(config=None):
     def borrow_book(book_id):
         name = required_text(json_object(), "borrower_name")
         db = database()
-        with db:
+        with db.begin():
             updated = db.execute(
-                "UPDATE books SET is_borrowed = 1, borrower_name = ? WHERE id = ? AND is_borrowed = 0",
-                (name, book_id),
+                update(Book).where(Book.id == book_id, Book.is_borrowed.is_(False))
+                .values(is_borrowed=True, borrower_name=name)
             )
             book = get_book(book_id)
             if not updated.rowcount:
                 abort(409, "This book is already borrowed")
-            return book
+            return book.to_dict()
 
     @app.post("/api/books/<int:book_id>/return")
     def return_book(book_id):
         db = database()
-        with db:
+        with db.begin():
             updated = db.execute(
-                "UPDATE books SET is_borrowed = 0, borrower_name = NULL WHERE id = ? AND is_borrowed = 1",
-                (book_id,),
+                update(Book).where(Book.id == book_id, Book.is_borrowed.is_(True))
+                .values(is_borrowed=False, borrower_name=None)
             )
             book = get_book(book_id)
             if not updated.rowcount:
                 abort(409, "This book is already available")
-            return book
+            return book.to_dict()
 
-    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
-    with app.app_context(), database() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS books (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                author TEXT NOT NULL,
-                category TEXT NOT NULL DEFAULT '',
-                published_year INTEGER NOT NULL,
-                is_borrowed INTEGER NOT NULL DEFAULT 0 CHECK (is_borrowed IN (0, 1)),
-                borrower_name TEXT,
-                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-                CHECK ((is_borrowed = 0 AND borrower_name IS NULL)
-                    OR (is_borrowed = 1 AND borrower_name IS NOT NULL))
-            )
-        """)
     return app
