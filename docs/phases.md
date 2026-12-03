@@ -11,3 +11,7 @@
 2. Implement the catalogue route and its book actions.
 3. Implement the new and edit routes with a shared book editor.
 4. Verify the production build and document the new workflow.
+
+## Assessment submission
+
+Restore AngularJS 1.8 and ngRoute from the earlier frontend, apply the current Tailwind styles, verify the routes against Flask, and update the setup and contributor guides.
