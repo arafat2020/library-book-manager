@@ -3,7 +3,7 @@ from pathlib import Path
 
 from flask import Flask, abort
 from flask_cors import CORS
-from sqlalchemy import delete, update
+from sqlalchemy import update
 from werkzeug.exceptions import HTTPException
 
 from database import database, init_database
@@ -14,6 +14,7 @@ from routes.list_books import blueprint as list_books_route
 from routes.add_book import blueprint as add_book_route
 from routes.read_book import blueprint as read_book_route
 from routes.edit_book import blueprint as edit_book_route
+from routes.delete_book import blueprint as delete_book_route
 
 
 def create_app(config=None):
@@ -36,18 +37,6 @@ def create_app(config=None):
     def validate_book_id(_endpoint, values):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
-
-    @app.delete("/api/books/<int:book_id>")
-    def delete_book(book_id):
-        db = database()
-        with db.begin():
-            deleted = db.execute(delete(Book).where(
-                Book.id == book_id, Book.is_borrowed.is_(False)
-            ))
-            if not deleted.rowcount:
-                get_book(book_id)
-                abort(409, "Return this book before deleting it")
-        return app.response_class(status=204, mimetype="application/json")
 
     @app.post("/api/books/<int:book_id>/borrow")
     def borrow_book(book_id):
@@ -79,5 +68,6 @@ def create_app(config=None):
     app.register_blueprint(add_book_route)
     app.register_blueprint(read_book_route)
     app.register_blueprint(edit_book_route)
+    app.register_blueprint(delete_book_route)
 
     return app
