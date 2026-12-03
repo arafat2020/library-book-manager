@@ -158,6 +158,19 @@ def create_app(config=None):
                 abort(409, "This book is already borrowed")
             return book
 
+    @app.post("/api/books/<int:book_id>/return")
+    def return_book(book_id):
+        db = database()
+        with db:
+            updated = db.execute(
+                "UPDATE books SET is_borrowed = 0, borrower_name = NULL WHERE id = ? AND is_borrowed = 1",
+                (book_id,),
+            )
+            book = get_book(book_id)
+            if not updated.rowcount:
+                abort(409, "This book is already available")
+            return book
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
