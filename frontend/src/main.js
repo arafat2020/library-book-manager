@@ -3,12 +3,14 @@ import 'angular-route/angular-route.js';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style.css';
 import listTemplate from './list.html?raw';
+import formTemplate from './form.html?raw';
 
 const app = window.angular.module('library', ['ngRoute']);
 
 app.config(['$routeProvider', function ($routeProvider) {
   $routeProvider
     .when('/books', { template: listTemplate, controller: 'ListController', controllerAs: 'vm' })
+    .when('/books/new', { template: formTemplate, controller: 'FormController', controllerAs: 'vm' })
     .otherwise({ redirectTo: '/books' });
 }]);
 
@@ -102,4 +104,23 @@ app.controller('ListController', ['BookService', '$q', function (books, $q) {
   };
 
   vm.load(true);
+}]);
+
+app.controller('FormController', ['BookService', '$location', function (books, location) {
+  const vm = this;
+  vm.currentYear = new Date().getFullYear();
+  vm.book = { title: '', author: '', category: '', published_year: null };
+
+  vm.save = function (form) {
+    if (form.$invalid || vm.saving) return;
+    const { title, author, category, published_year } = vm.book;
+    const data = { title, author, category: category || '', published_year };
+    vm.saving = true;
+    vm.error = '';
+    books.add(data).then(() => location.path('/books')).catch(message => {
+      vm.error = message;
+    }).finally(() => {
+      vm.saving = false;
+    });
+  };
 }]);
