@@ -119,6 +119,10 @@ def create_app(config=None):
             book = get_book(cursor.lastrowid)
         return book, 201
 
+    @app.get("/api/books/<int:book_id>")
+    def read_book(book_id):
+        return get_book(book_id)
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
