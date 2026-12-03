@@ -1,15 +1,16 @@
 import os
 from pathlib import Path
 
-from flask import Flask, abort, request
+from flask import Flask, abort
 from flask_cors import CORS
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, update
 from werkzeug.exceptions import HTTPException
 
 from database import database, init_database
 from models import Book
 from routes.validation import book_fields, json_object, required_text
 from services.book_lookup import get_book
+from routes.list_books import blueprint as list_books_route
 
 
 def create_app(config=None):
@@ -32,20 +33,6 @@ def create_app(config=None):
     def validate_book_id(_endpoint, values):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
-
-    @app.get("/api/books")
-    def list_books():
-        search = request.args.get("search", "").strip()
-        category = request.args.get("category", "").strip()
-        query = select(Book).order_by(Book.title.collate("NOCASE"), Book.id)
-        if search:
-            query = query.where(or_(
-                func.instr(func.lower(Book.title), func.lower(search)) > 0,
-                func.instr(func.lower(Book.author), func.lower(search)) > 0,
-            ))
-        if category:
-            query = query.where(Book.category.collate("NOCASE") == category)
-        return app.json.response([book.to_dict() for book in database().scalars(query)])
 
     @app.post("/api/books")
     def add_book():
@@ -107,5 +94,6 @@ def create_app(config=None):
             if not updated.rowcount:
                 abort(409, "This book is already available")
             return book.to_dict()
+    app.register_blueprint(list_books_route)
 
     return app
