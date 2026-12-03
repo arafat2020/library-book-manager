@@ -91,6 +91,22 @@ def create_app(config=None):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
 
+    @app.get("/api/books")
+    def list_books():
+        search = request.args.get("search", "").strip()
+        category = request.args.get("category", "").strip()
+        rows = database().execute(
+            """
+            SELECT * FROM books
+            WHERE (? = '' OR instr(lower(title), lower(?)) > 0
+                           OR instr(lower(author), lower(?)) > 0)
+              AND (? = '' OR category COLLATE NOCASE = ?)
+            ORDER BY title COLLATE NOCASE, id
+            """,
+            (search, search, search, category, category),
+        )
+        return app.json.response([serialize(row) for row in rows])
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
