@@ -123,6 +123,17 @@ def create_app(config=None):
     def read_book(book_id):
         return get_book(book_id)
 
+    @app.put("/api/books/<int:book_id>")
+    def edit_book(book_id):
+        fields = book_fields()
+        db = database()
+        with db:
+            db.execute(
+                "UPDATE books SET title = ?, author = ?, category = ?, published_year = ? WHERE id = ?",
+                (*fields, book_id),
+            )
+            return get_book(book_id)
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
