@@ -1,0 +1,43 @@
+<section class="max-w-xl" aria-labelledby="form-heading">
+  <h1 id="form-heading" class="mb-5 text-3xl font-bold tracking-tight">{{vm.editing ? 'Edit book' : 'Add book'}}</h1>
+  <p class="mb-4 text-sm text-stone-600" role="status" ng-if="vm.loading">Loading book…</p>
+  <div ng-if="vm.loadError">
+    <p class="error-message" role="alert">{{vm.loadError}}</p>
+    <a class="button button-secondary" href="#!/books">Back to books</a>
+  </div>
+
+  <form name="bookForm" ng-if="!vm.loading && !vm.loadError" ng-submit="vm.save(bookForm)" novalidate>
+    <fieldset ng-disabled="vm.saving">
+      <div class="mb-3">
+        <label for="title" class="field-label">Title</label>
+        <input id="title" name="title" class="field" ng-model="vm.book.title" required
+               aria-describedby="title-error">
+        <p id="title-error" class="mt-1 text-sm text-red-800"
+           ng-if="(bookForm.title.$touched || bookForm.$submitted) && bookForm.title.$invalid">Enter a title.</p>
+      </div>
+      <div class="mb-3">
+        <label for="author" class="field-label">Author</label>
+        <input id="author" name="author" class="field" ng-model="vm.book.author" required
+               aria-describedby="author-error">
+        <p id="author-error" class="mt-1 text-sm text-red-800"
+           ng-if="(bookForm.author.$touched || bookForm.$submitted) && bookForm.author.$invalid">Enter an author.</p>
+      </div>
+      <div class="mb-3">
+        <label for="category" class="field-label">Category <span class="text-stone-600">(optional)</span></label>
+        <input id="category" name="category" class="field" ng-model="vm.book.category">
+      </div>
+      <div class="mb-4">
+        <label for="year" class="field-label">Published year</label>
+        <input id="year" name="year" class="field" type="number" ng-model="vm.book.published_year"
+               min="1900" ng-max="vm.currentYear" step="1" required aria-describedby="year-error">
+        <p id="year-error" class="mt-1 text-sm text-red-800"
+           ng-if="(bookForm.year.$touched || bookForm.$submitted) && bookForm.year.$invalid">
+          Enter a whole year between 1900 and {{vm.currentYear}}.
+        </p>
+      </div>
+    </fieldset>
+    <p class="error-message" role="alert" ng-if="vm.error">{{vm.error}}</p>
+    <button type="submit" class="button button-primary" ng-disabled="vm.saving">{{vm.saving ? 'Saving…' : 'Save'}}</button>
+    <a class="button button-secondary ms-2" href="#!/books">Cancel</a>
+  </form>
+</section>

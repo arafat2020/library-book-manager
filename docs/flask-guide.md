@@ -1,6 +1,6 @@
 # Flask and SQLAlchemy by request
 
-Use this guide to follow an API request from HTTP to SQLite. The [project walkthrough](working-on-the-project.md) explains how Angular calls the API.
+Use this guide to follow an API request from HTTP to SQLite. The [project walkthrough](working-on-the-project.md) explains how AngularJS calls the API.
 
 ## Flask starts the app and registers the endpoints
 
