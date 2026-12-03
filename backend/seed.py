@@ -1,6 +1,7 @@
 from sqlalchemy import insert, literal, select
 
-from app import create_app, database
+from app import create_app
+from database import database
 from models import Book
 
 SAMPLE_BOOKS = [

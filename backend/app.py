@@ -1,69 +1,15 @@
 import os
-from datetime import date
 from pathlib import Path
 
-from flask import Flask, abort, current_app, g, request
+from flask import Flask, abort, request
 from flask_cors import CORS
-from sqlalchemy import URL, create_engine, delete, func, or_, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy import delete, func, or_, select, update
 from werkzeug.exceptions import HTTPException
 
-from models import Base, Book
-
-
-def database():
-    if "db" not in g:
-        g.db = Session(current_app.extensions["library_engine"])
-    return g.db
-
-
-def get_book(book_id):
-    book = database().get(Book, book_id)
-    if book is None:
-        abort(404, "Book not found")
-    return book
-
-
-def json_object():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        abort(400, "Send a JSON object")
-    return data
-
-
-def required_text(data, field):
-    value = data.get(field)
-    if not isinstance(value, str) or not value.strip():
-        abort(400, f"{field.replace('_', ' ').capitalize()} is required")
-    value = value.strip()
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError:
-        abort(400, f"{field.replace('_', ' ').capitalize()} contains invalid Unicode")
-    return value
-
-
-def book_fields():
-    data = json_object()
-    title = required_text(data, "title")
-    author = required_text(data, "author")
-    category = data.get("category", "")
-    if not isinstance(category, str):
-        abort(400, "Category must be text")
-    if category.strip():
-        category = required_text(data, "category")
-    else:
-        category = ""
-    year = data.get("published_year")
-    current_year = date.today().year
-    if type(year) is not int or not 1900 <= year <= current_year:
-        abort(400, f"Published year must be an integer between 1900 and {current_year}")
-    return {
-        "title": title,
-        "author": author,
-        "category": category,
-        "published_year": year,
-    }
+from database import database, init_database
+from models import Book
+from routes.validation import book_fields, json_object, required_text
+from services.book_lookup import get_book
 
 
 def create_app(config=None):
@@ -72,18 +18,8 @@ def create_app(config=None):
         DATABASE=os.environ.get("LIBRARY_DB", str(Path(app.instance_path) / "library.sqlite3"))
     )
     app.config.update(config or {})
-    db_path = Path(app.config["DATABASE"])
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(URL.create("sqlite", database=str(db_path)))
-    Base.metadata.create_all(engine)
-    app.extensions["library_engine"] = engine
+    init_database(app)
     CORS(app, resources={r"/api/*": {"origins": "*"}})
-
-    @app.teardown_appcontext
-    def close_database(_error):
-        session = g.pop("db", None)
-        if session is not None:
-            session.close()
 
     @app.errorhandler(HTTPException)
     def json_error(error):

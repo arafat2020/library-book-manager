@@ -1,6 +1,7 @@
 import pytest
 
-from app import create_app, database
+from app import create_app
+from database import database
 from seed import seed
 
 BOOK = {"title": "Kindred", "author": "Octavia E. Butler", "category": "Fiction", "published_year": 1979}
