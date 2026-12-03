@@ -11,6 +11,7 @@ from models import Book
 from routes.validation import book_fields, json_object, required_text
 from services.book_lookup import get_book
 from routes.list_books import blueprint as list_books_route
+from routes.add_book import blueprint as add_book_route
 
 
 def create_app(config=None):
@@ -33,16 +34,6 @@ def create_app(config=None):
     def validate_book_id(_endpoint, values):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
-
-    @app.post("/api/books")
-    def add_book():
-        book = Book(**book_fields())
-        db = database()
-        with db.begin():
-            db.add(book)
-            db.flush()
-            result = book.to_dict()
-        return result, 201
 
     @app.get("/api/books/<int:book_id>")
     def read_book(book_id):
@@ -95,5 +86,6 @@ def create_app(config=None):
                 abort(409, "This book is already available")
             return book.to_dict()
     app.register_blueprint(list_books_route)
+    app.register_blueprint(add_book_route)
 
     return app
