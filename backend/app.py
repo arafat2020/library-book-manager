@@ -107,6 +107,18 @@ def create_app(config=None):
         )
         return app.json.response([serialize(row) for row in rows])
 
+    @app.post("/api/books")
+    def add_book():
+        fields = book_fields()
+        db = database()
+        with db:
+            cursor = db.execute(
+                "INSERT INTO books (title, author, category, published_year) VALUES (?, ?, ?, ?)",
+                fields,
+            )
+            book = get_book(cursor.lastrowid)
+        return book, 201
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
