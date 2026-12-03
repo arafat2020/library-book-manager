@@ -8,11 +8,12 @@ from werkzeug.exceptions import HTTPException
 
 from database import database, init_database
 from models import Book
-from routes.validation import book_fields, json_object, required_text
+from routes.validation import json_object, required_text
 from services.book_lookup import get_book
 from routes.list_books import blueprint as list_books_route
 from routes.add_book import blueprint as add_book_route
 from routes.read_book import blueprint as read_book_route
+from routes.edit_book import blueprint as edit_book_route
 
 
 def create_app(config=None):
@@ -35,14 +36,6 @@ def create_app(config=None):
     def validate_book_id(_endpoint, values):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
-
-    @app.put("/api/books/<int:book_id>")
-    def edit_book(book_id):
-        fields = book_fields()
-        db = database()
-        with db.begin():
-            db.execute(update(Book).where(Book.id == book_id).values(**fields))
-            return get_book(book_id).to_dict()
 
     @app.delete("/api/books/<int:book_id>")
     def delete_book(book_id):
@@ -85,5 +78,6 @@ def create_app(config=None):
     app.register_blueprint(list_books_route)
     app.register_blueprint(add_book_route)
     app.register_blueprint(read_book_route)
+    app.register_blueprint(edit_book_route)
 
     return app
