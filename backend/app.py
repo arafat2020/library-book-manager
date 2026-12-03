@@ -134,6 +134,16 @@ def create_app(config=None):
             )
             return get_book(book_id)
 
+    @app.delete("/api/books/<int:book_id>")
+    def delete_book(book_id):
+        db = database()
+        with db:
+            deleted = db.execute("DELETE FROM books WHERE id = ? AND is_borrowed = 0", (book_id,))
+            if not deleted.rowcount:
+                get_book(book_id)
+                abort(409, "Return this book before deleting it")
+        return app.response_class(status=204, mimetype="application/json")
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
