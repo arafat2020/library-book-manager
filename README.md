@@ -2,10 +2,12 @@
 
 Manage a library catalogue and track who has borrowed each book. The app supports title and author search, category filtering, book creation and editing, borrowing, returns, and deletion.
 
+This implementation uses Angular 22 at the project owner's request. The original assessment specified AngularJS 1.8.
+
 ## Requirements
 
 - Python 3.10 or later and uv
-- Node.js 22 and npm
+- Node.js 22.22.3 or later in the 22.x series and npm. Angular 22 also supports Node.js 24.15.0+ in the 24.x series and Node.js 26.x.
 
 ## Install, seed, and run
 
@@ -20,7 +22,7 @@ uv run --locked flask --app app run
 
 Flask serves the API on port 5000. SQLAlchemy maps books to the SQLite database, which defaults to `backend/instance/library.sqlite3` and is created on startup. The seed script adds ten sample books and can be rerun without duplicating them. Set `LIBRARY_DB` before seeding and starting Flask to use a different database file.
 
-In a second terminal, start Vite from the repository root.
+In a second terminal, start the Angular development server from the repository root.
 
 ```sh
 cd frontend
@@ -28,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open [the book catalogue](http://localhost:5173). Vite proxies `/api` to Flask. For a production build served separately, set `VITE_API_BASE_URL` to the API base URL, including `/api`, before building. Flask enables CORS on API routes.
+Open [the book catalogue](http://localhost:5173/books). Angular CLI uses Vite for the development server, which proxies `/api` to Flask. For deployment, serve `frontend/dist/library/browser` and route `/api` to Flask on the same origin. Configure a fallback to `index.html` for frontend routes so direct links like `/books/new` work.
 
 ## Run the tests and build
 
@@ -40,6 +42,15 @@ From the repository root, run these commands.
 ```
 
 To try the production bundle locally, keep Flask running and run `npm run preview` from `frontend`.
+
+## Frontend features
+
+- `books/catalogue` handles the searchable and filterable list.
+- `books/create` and `books/edit` are lazy-loaded pages that share the reactive form in `books/editor`.
+- `books/actions` handles borrow, return, and delete confirmations.
+- `books/data` contains the shared book types and HTTP service.
+
+These folders live under `frontend/src/app`. The catalogue and forms are standalone Angular components.
 
 ## API
 
@@ -61,4 +72,4 @@ For a larger catalogue, add paginated search and let librarians choose the sort 
 
 ## AI use
 
-Codex was used to read the assessment, plan and implement the Flask API and AngularJS frontend, write the seed data and tests, and prepare this README.
+Codex was used to read the assessment, plan and implement the Flask API and AngularJS frontend, write the seed data and tests, migrate the frontend to Angular 22, and prepare this README.
