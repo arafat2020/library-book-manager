@@ -43,6 +43,10 @@ From the repository root, run these commands.
 
 To try the production bundle locally, keep Flask running and run `npm run preview` from `frontend`.
 
+## Working on the project
+
+New to Angular or Flask? Read the [contributor walkthrough](docs/working-on-the-project.md) to trace a request, understand the code, and make your first change.
+
 ## Frontend features
 
 - `books/catalogue` handles the searchable and filterable list.
