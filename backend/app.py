@@ -144,6 +144,20 @@ def create_app(config=None):
                 abort(409, "Return this book before deleting it")
         return app.response_class(status=204, mimetype="application/json")
 
+    @app.post("/api/books/<int:book_id>/borrow")
+    def borrow_book(book_id):
+        name = required_text(json_object(), "borrower_name")
+        db = database()
+        with db:
+            updated = db.execute(
+                "UPDATE books SET is_borrowed = 1, borrower_name = ? WHERE id = ? AND is_borrowed = 0",
+                (name, book_id),
+            )
+            book = get_book(book_id)
+            if not updated.rowcount:
+                abort(409, "This book is already borrowed")
+            return book
+
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     with app.app_context(), database() as db:
         db.execute("""
