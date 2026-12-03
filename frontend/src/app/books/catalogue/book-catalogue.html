@@ -1,0 +1,78 @@
+<section aria-labelledby="books-heading" [attr.aria-busy]="loading()">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+    <h1 id="books-heading" class="mb-0">Books</h1>
+    <a class="btn btn-primary" routerLink="/books/new">Add book</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-8">
+      <label for="search" class="form-label">Search by title or author</label>
+      <input id="search" type="search" class="form-control" [formControl]="search">
+    </div>
+    <div class="col-md-4">
+      <label for="category-filter" class="form-label">Category</label>
+      <select id="category-filter" class="form-select" [formControl]="category">
+        <option value="">All categories</option>
+        @for (option of categories(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (notice()) {
+    <p class="alert alert-success" role="status">{{ notice() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Loading books…</p>
+  }
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      {{ error() }}
+      <button class="btn btn-sm btn-outline-danger ms-2" type="button" (click)="reload()">Retry</button>
+    </div>
+  } @else if (!loading() && books().length === 0) {
+    <p class="empty-state">No books found.</p>
+  }
+
+  @if (books().length) {
+    <ul class="list-unstyled book-list">
+      @for (book of books(); track book.id) {
+        <li class="book-row">
+          <div class="book-row-content">
+            <div>
+              <h2 class="h5 mb-1">{{ book.title }}</h2>
+              <p class="text-secondary mb-1">
+                {{ book.author }} · {{ book.published_year }}
+                @if (book.category) { · {{ book.category }} }
+              </p>
+              <span class="badge rounded-pill" [class.borrowed]="book.is_borrowed"
+                    [class.available]="!book.is_borrowed">
+                {{ book.is_borrowed ? 'Borrowed' : 'Available' }}
+              </span>
+              @if (book.is_borrowed) {
+                <span class="small ms-1">by {{ book.borrower_name }}</span>
+              }
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-outline-primary" type="button" [disabled]="action() !== null"
+                      (click)="action.set({ type: book.is_borrowed ? 'Return' : 'Borrow', id: book.id })">
+                {{ book.is_borrowed ? 'Return' : 'Borrow' }}
+              </button>
+              <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/books', book.id, 'edit']">Edit</a>
+              <button class="btn btn-sm btn-outline-danger" type="button"
+                      [disabled]="book.is_borrowed || action() !== null"
+                      (click)="action.set({ type: 'Delete', id: book.id })">Delete</button>
+            </div>
+          </div>
+          @if (action(); as selected) {
+            @if (selected.id === book.id) {
+              <app-book-action [book]="book" [action]="selected.type"
+                               (cancelled)="action.set(null)" (completed)="finishAction($event)" />
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

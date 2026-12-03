@@ -1,0 +1,27 @@
+<form class="action-panel mt-3" (submit)="confirm($event)" novalidate>
+  <h3 class="h6">{{ action() }} <cite>{{ book().title }}</cite></h3>
+  @if (action() === 'Borrow') {
+    <label class="form-label" for="borrower">Borrower’s name</label>
+    <input id="borrower" class="form-control mb-2" [formControl]="borrower"
+           [readOnly]="working()" (input)="nameMissing.set(false)"
+           required aria-describedby="borrower-error">
+    @if (nameMissing()) {
+      <p id="borrower-error" class="text-danger small" role="alert">Enter the borrower’s name.</p>
+    }
+  }
+  @if (action() === 'Delete') {
+    <p>Remove this book from the catalogue?</p>
+  }
+  @if (action() === 'Return') {
+    <p>Mark this book as available?</p>
+  }
+  @if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  }
+  <button class="btn" [class.btn-danger]="action() === 'Delete'"
+          [class.btn-primary]="action() !== 'Delete'" [disabled]="working()" type="submit">
+    {{ working() ? 'Working…' : action() }}
+  </button>
+  <button class="btn btn-outline-secondary ms-2" [disabled]="working()" type="button"
+          (click)="cancelled.emit()">Cancel</button>
+</form>
