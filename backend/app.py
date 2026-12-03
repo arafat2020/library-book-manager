@@ -3,18 +3,16 @@ from pathlib import Path
 
 from flask import Flask, abort
 from flask_cors import CORS
-from sqlalchemy import update
 from werkzeug.exceptions import HTTPException
 
-from database import database, init_database
-from models import Book
-from services.book_lookup import get_book
-from routes.list_books import blueprint as list_books_route
+from database import init_database
 from routes.add_book import blueprint as add_book_route
-from routes.read_book import blueprint as read_book_route
-from routes.edit_book import blueprint as edit_book_route
-from routes.delete_book import blueprint as delete_book_route
 from routes.borrow_book import blueprint as borrow_book_route
+from routes.delete_book import blueprint as delete_book_route
+from routes.edit_book import blueprint as edit_book_route
+from routes.list_books import blueprint as list_books_route
+from routes.read_book import blueprint as read_book_route
+from routes.return_book import blueprint as return_book_route
 
 
 def create_app(config=None):
@@ -38,23 +36,12 @@ def create_app(config=None):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
 
-    @app.post("/api/books/<int:book_id>/return")
-    def return_book(book_id):
-        db = database()
-        with db.begin():
-            updated = db.execute(
-                update(Book).where(Book.id == book_id, Book.is_borrowed.is_(True))
-                .values(is_borrowed=False, borrower_name=None)
-            )
-            book = get_book(book_id)
-            if not updated.rowcount:
-                abort(409, "This book is already available")
-            return book.to_dict()
     app.register_blueprint(list_books_route)
     app.register_blueprint(add_book_route)
     app.register_blueprint(read_book_route)
     app.register_blueprint(edit_book_route)
     app.register_blueprint(delete_book_route)
     app.register_blueprint(borrow_book_route)
+    app.register_blueprint(return_book_route)
 
     return app
