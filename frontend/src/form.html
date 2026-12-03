@@ -1,6 +1,12 @@
 <section class="form-page" aria-labelledby="form-heading">
-  <h1 id="form-heading" class="mb-4">Add book</h1>
-  <form name="bookForm" ng-submit="vm.save(bookForm)" novalidate>
+  <h1 id="form-heading" class="mb-4">{{vm.editing ? 'Edit book' : 'Add book'}}</h1>
+  <p role="status" ng-if="vm.loading">Loading book…</p>
+  <div ng-if="vm.loadError">
+    <p class="alert alert-danger" role="alert">{{vm.loadError}}</p>
+    <a class="btn btn-outline-secondary" href="#!/books">Back to books</a>
+  </div>
+
+  <form name="bookForm" ng-if="!vm.loading && !vm.loadError" ng-submit="vm.save(bookForm)" novalidate>
     <fieldset ng-disabled="vm.saving">
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
