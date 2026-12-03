@@ -1,0 +1,40 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <fieldset [disabled]="saving()">
+    <div class="mb-3">
+      <label for="title" class="form-label">Title</label>
+      <input id="title" class="form-control" formControlName="title" required
+             [attr.aria-invalid]="invalid('title')" aria-describedby="title-error">
+      @if (invalid('title')) {
+        <p id="title-error" class="text-danger small mt-1 mb-0">Enter a title.</p>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="author" class="form-label">Author</label>
+      <input id="author" class="form-control" formControlName="author" required
+             [attr.aria-invalid]="invalid('author')" aria-describedby="author-error">
+      @if (invalid('author')) {
+        <p id="author-error" class="text-danger small mt-1 mb-0">Enter an author.</p>
+      }
+    </div>
+    <div class="mb-3">
+      <label for="category" class="form-label">Category <span class="text-secondary">(optional)</span></label>
+      <input id="category" class="form-control" formControlName="category">
+    </div>
+    <div class="mb-4">
+      <label for="year" class="form-label">Published year</label>
+      <input id="year" class="form-control" formControlName="published_year" type="number"
+             min="1900" [max]="currentYear" step="1" required
+             [attr.aria-invalid]="invalid('published_year')" aria-describedby="year-error">
+      @if (invalid('published_year')) {
+        <p id="year-error" class="text-danger small mt-1 mb-0">
+          Enter a whole year between 1900 and {{ currentYear }}.
+        </p>
+      }
+    </div>
+  </fieldset>
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+  <a class="btn btn-outline-secondary ms-2" routerLink="/books">Cancel</a>
+</form>
