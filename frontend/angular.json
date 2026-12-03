@@ -15,7 +15,7 @@
             "index": "src/index.html",
             "outputPath": "dist/library",
             "tsConfig": "tsconfig.json",
-            "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "src/style.css"]
+            "styles": ["src/style.css"]
           },
           "configurations": {
             "production": { "outputHashing": "all" },

@@ -10,15 +10,15 @@ import { BookEditor } from '../editor/book-editor';
   imports: [BookEditor, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="form-page" aria-labelledby="edit-heading">
-      <h1 id="edit-heading" class="mb-4">Edit book</h1>
+    <section class="max-w-xl" aria-labelledby="edit-heading">
+      <h1 id="edit-heading" class="mb-5 text-3xl font-bold tracking-tight">Edit book</h1>
       @if (loading()) {
-        <p role="status">Loading book…</p>
+        <p class="mb-4 text-sm text-stone-600" role="status">Loading book…</p>
       } @else if (book(); as currentBook) {
         <app-book-editor [book]="currentBook" [saving]="saving()" [error]="error()" (save)="update($event)" />
       } @else {
-        <p class="alert alert-danger" role="alert">{{ error() }}</p>
-        <a class="btn btn-outline-secondary" routerLink="/books">Back to books</a>
+        <p class="error-message" role="alert">{{ error() }}</p>
+        <a class="button button-secondary" routerLink="/books">Back to books</a>
       }
     </section>
   `,

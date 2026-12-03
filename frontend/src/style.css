@@ -1,54 +1,47 @@
-:root {
-  color-scheme: light;
-  --bs-body-bg: #f7f8f4;
-  --bs-body-color: #182a24;
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-emerald-950 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-emerald-700;
+  }
 }
 
-.site-header {
-  background: #173a30;
-  padding: 1rem 0;
-}
+@layer components {
+  .button {
+    @apply inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-2
+           text-sm font-semibold transition-colors enabled:cursor-pointer disabled:opacity-50;
+  }
 
-.site-header a {
-  color: #fff;
-  font-weight: 650;
-  text-decoration: none;
-}
+  .button-primary {
+    @apply border-emerald-800 bg-emerald-800 text-white hover:bg-emerald-900 disabled:hover:bg-emerald-800;
+  }
 
-.container { max-width: 960px; }
-h1 { font-weight: 700; letter-spacing: -.04em; }
-.form-page { max-width: 37rem; }
+  .button-secondary {
+    @apply border-stone-300 bg-white text-emerald-950 hover:bg-stone-100 disabled:hover:bg-white;
+  }
 
-.book-list, .action-panel, .empty-state {
-  background: #fff;
-  border: 1px solid #dce5df;
-  border-radius: .75rem;
-}
+  .button-danger {
+    @apply border-red-700 bg-red-700 text-white hover:bg-red-800 disabled:hover:bg-red-700;
+  }
 
-.book-row {
-  padding: 1rem 1.25rem;
-  overflow-wrap: anywhere;
-}
+  .button-outline-danger {
+    @apply border-red-200 bg-white text-red-800 hover:bg-red-50 disabled:hover:bg-white;
+  }
 
-.book-row-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
 
-.book-row + .book-row { border-top: 1px solid #e5ebe7; }
-.action-panel, .empty-state { padding: 1rem 1.25rem; }
-.available { color: #16543a; background: #def2e6; }
-.borrowed { color: #704510; background: #ffedcf; }
+  .field {
+    @apply block w-full rounded-md border border-stone-300 bg-white px-3 py-2
+           text-emerald-950 aria-invalid:border-red-500;
+  }
 
-.btn-primary {
-  --bs-btn-bg: #245b48;
-  --bs-btn-border-color: #245b48;
-  --bs-btn-hover-bg: #194635;
-  --bs-btn-hover-border-color: #194635;
-}
-
-@media (max-width: 575.98px) {
-  .book-row-content { flex-direction: column; align-items: flex-start; }
+  .error-message {
+    @apply mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900;
+  }
 }

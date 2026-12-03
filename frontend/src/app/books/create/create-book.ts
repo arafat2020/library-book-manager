@@ -10,8 +10,8 @@ import { BookEditor } from '../editor/book-editor';
   imports: [BookEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="form-page" aria-labelledby="create-heading">
-      <h1 id="create-heading" class="mb-4">Add book</h1>
+    <section class="max-w-xl" aria-labelledby="create-heading">
+      <h1 id="create-heading" class="mb-5 text-3xl font-bold tracking-tight">Add book</h1>
       <app-book-editor [saving]="saving()" [error]="error()" (save)="create($event)" />
     </section>
   `,
