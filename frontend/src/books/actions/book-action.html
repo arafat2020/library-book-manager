@@ -1,0 +1,20 @@
+<form class="mb-4 rounded-lg border border-stone-200 bg-stone-50 p-4" name="actionForm"
+        ng-submit="vm.confirm(actionForm)" novalidate>
+  <h2 class="mb-3 font-semibold">{{vm.selection.type}} <cite>{{vm.selection.book.title}}</cite></h2>
+  <div class="mb-3" ng-if="vm.selection.type === 'Borrow'">
+    <label class="field-label" for="borrower">Borrower’s name</label>
+    <input class="field" id="borrower" name="borrower" ng-model="vm.borrowerName"
+           ng-disabled="vm.working" required aria-describedby="borrower-error">
+    <p id="borrower-error" class="mt-1 text-sm text-red-800"
+       ng-if="(actionForm.borrower.$touched || actionForm.$submitted) && actionForm.borrower.$invalid">
+      Enter the borrower’s name.
+    </p>
+  </div>
+  <p class="mb-3" ng-if="vm.selection.type === 'Delete'">Remove this book from the catalogue?</p>
+  <p class="mb-3" ng-if="vm.selection.type === 'Return'">Mark this book as available?</p>
+  <p class="mb-3 text-sm text-red-800" role="alert" ng-if="vm.error">{{vm.error}}</p>
+  <button type="submit" class="button" ng-class="vm.selection.type === 'Delete' ? 'button-danger' : 'button-primary'"
+          ng-disabled="vm.working">{{vm.working ? 'Working…' : vm.selection.type}}</button>
+  <button type="button" class="button button-secondary ms-2" ng-click="vm.onCancel()"
+          ng-disabled="vm.working">Cancel</button>
+</form>
