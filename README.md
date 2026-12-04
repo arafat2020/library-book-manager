@@ -49,9 +49,11 @@ New to Angular or Flask? Read the [contributor walkthrough](docs/working-on-the-
 
 ## Frontend features
 
-- `frontend/src/main.js` registers the ngRoute pages, the shared `BookService`, and the list and form controllers.
-- `frontend/src/list.html` displays search, category filters, and book actions.
-- `frontend/src/form.html` is shared by the add and edit pages.
+- `frontend/src/main.js` registers the AngularJS module, components, and shared service. `routes.js` maps URLs to page components.
+- `frontend/src/books/catalogue` contains the search, filters, and book list.
+- `frontend/src/books/editor` contains the shared add and edit form.
+- `frontend/src/books/actions` contains borrow, return, and delete confirmations.
+- `frontend/src/books/data/book.service.js` contains all HTTP calls.
 - `frontend/src/style.css` defines the Tailwind styles shared across screens.
 
 ## API
