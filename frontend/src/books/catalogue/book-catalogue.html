@@ -1,4 +1,4 @@
-<section aria-labelledby="books-heading" ng-attr-aria-busy="{{vm.loading || vm.working}}">
+<section aria-labelledby="books-heading" ng-attr-aria-busy="{{vm.loading}}">
   <div class="mb-5 flex items-center justify-between gap-3">
     <h1 id="books-heading" class="text-3xl font-bold tracking-tight">Books</h1>
     <a class="button button-primary" href="#!/books/new">Add book</a>
@@ -8,7 +8,7 @@
     <div class="md:col-span-2">
       <label for="search" class="field-label">Search by title or author</label>
       <input id="search" type="search" class="field" ng-model="vm.filters.search"
-             ng-model-options="{ debounce: 250 }" ng-change="vm.load(!vm.categories)">
+             ng-model-options="{ debounce: 250 }" ng-change="vm.load()">
     </div>
     <div>
       <label for="category-filter" class="field-label">Category</label>
@@ -25,26 +25,8 @@
     {{vm.error}} <button class="button button-outline-danger ms-2" ng-click="vm.load(true)">Retry</button>
   </div>
 
-  <form class="mb-4 rounded-lg border border-stone-200 bg-stone-50 p-4" ng-if="vm.action" name="actionForm"
-        ng-submit="vm.confirm(actionForm)" novalidate>
-    <h2 class="mb-3 font-semibold">{{vm.action.type}} <cite>{{vm.action.book.title}}</cite></h2>
-    <div class="mb-3" ng-if="vm.action.type === 'Borrow'">
-      <label class="field-label" for="borrower">Borrower’s name</label>
-      <input class="field" id="borrower" name="borrower" ng-model="vm.action.name"
-             ng-disabled="vm.working" required aria-describedby="borrower-error">
-      <p id="borrower-error" class="mt-1 text-sm text-red-800"
-         ng-if="(actionForm.borrower.$touched || actionForm.$submitted) && actionForm.borrower.$invalid">
-        Enter the borrower’s name.
-      </p>
-    </div>
-    <p class="mb-3" ng-if="vm.action.type === 'Delete'">Remove this book from the catalogue?</p>
-    <p class="mb-3" ng-if="vm.action.type === 'Return'">Mark this book as available?</p>
-    <p class="mb-3 text-sm text-red-800" role="alert" ng-if="vm.actionError">{{vm.actionError}}</p>
-    <button type="submit" class="button" ng-class="vm.action.type === 'Delete' ? 'button-danger' : 'button-primary'"
-            ng-disabled="vm.working">{{vm.working ? 'Working…' : vm.action.type}}</button>
-    <button type="button" class="button button-secondary ms-2" ng-click="vm.closeAction()"
-            ng-disabled="vm.working">Cancel</button>
-  </form>
+  <book-action class="block" ng-if="vm.action" selection="vm.action" on-cancel="vm.closeAction()"
+               on-complete="vm.finishAction(message)"></book-action>
 
   <p class="rounded-xl border border-stone-200 bg-white px-4 py-4 text-stone-600" ng-if="!vm.loading && !vm.error && !vm.books.length">No books found.</p>
 
@@ -60,12 +42,12 @@
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="button button-secondary px-3" ng-if="!book.is_borrowed"
-                ng-click="vm.openAction('Borrow', book)" ng-disabled="vm.action || vm.working">Borrow</button>
+                ng-click="vm.openAction('Borrow', book)" ng-disabled="vm.action">Borrow</button>
         <button type="button" class="button button-secondary px-3" ng-if="book.is_borrowed"
-                ng-click="vm.openAction('Return', book)" ng-disabled="vm.action || vm.working">Return</button>
+                ng-click="vm.openAction('Return', book)" ng-disabled="vm.action">Return</button>
         <a class="button button-secondary px-3" ng-href="#!/books/{{book.id}}/edit">Edit</a>
         <button type="button" class="button button-outline-danger px-3" ng-click="vm.openAction('Delete', book)"
-                ng-disabled="book.is_borrowed || vm.action || vm.working">Delete</button>
+                ng-disabled="book.is_borrowed || vm.action">Delete</button>
       </div>
     </li>
   </ul>

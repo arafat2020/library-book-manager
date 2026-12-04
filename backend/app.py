@@ -15,8 +15,6 @@ from routes.read_book import blueprint as read_book_route
 from routes.return_book import blueprint as return_book_route
 
 
-import utils.transport
-import utils.session
 def create_app(config=None):
     app = Flask(__name__)
     app.config.from_mapping(
