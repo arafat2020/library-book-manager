@@ -20,7 +20,7 @@ uv run --locked python seed.py
 uv run --locked flask --app app run
 ```
 
-Flask serves the API on port 5000. SQLAlchemy maps books to the SQLite database, which defaults to `backend/instance/library.sqlite3` and is created on startup. The seed script adds ten sample books and can be rerun without duplicating them. Set `LIBRARY_DB` before seeding and starting Flask to use a different database file.
+Flask serves the API on port 5000. SQLAlchemy maps books and staff auth records to the SQLite database, which defaults to `backend/instance/library.sqlite3` and is created on startup. The seed script adds ten sample books and a demo staff account (`librarian` / `library123`), and can be rerun without duplicating them. Set `LIBRARY_DB` before seeding and starting Flask to use a different database file.
 
 In a second terminal, start the Vite development server from the repository root.
 
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open [the book catalogue](http://localhost:5173/#!/books). Vite proxies `/api` to Flask. For deployment, serve `frontend/dist` and forward `/api` to Flask. If the API is hosted at a different origin, set `VITE_API_BASE_URL` to the API base URL, including `/api`, before building. Flask enables CORS for API routes.
+Open [the book catalogue](http://localhost:5173/#!/books) (you will be prompted to sign in at `#!/login`). Vite proxies `/api` to Flask. For deployment, serve `frontend/dist` and forward `/api` to Flask. If the API is hosted at a different origin, set `VITE_API_BASE_URL` to the API base URL, including `/api`, before building. Flask enables CORS for API routes.
 
 ## Run the tests and build
 
@@ -49,17 +49,24 @@ New to Angular or Flask? Read the [contributor walkthrough](docs/working-on-the-
 
 ## Frontend features
 
-- `frontend/src/main.js` registers the AngularJS module, components, and shared service. `routes.js` maps URLs to page components.
+- `frontend/src/main.js` registers the AngularJS module, HTTP auth interceptor, route guard, components, and services. `routes.js` maps URLs to page components.
+- `frontend/src/auth` contains `AuthService`, the `authInterceptor`, the shared sign-in/registration page, and the auth-aware header.
 - `frontend/src/books/catalogue` contains the search, filters, and book list.
 - `frontend/src/books/editor` contains the shared add and edit form.
 - `frontend/src/books/actions` contains borrow, return, and delete confirmations.
-- `frontend/src/books/data/book.service.js` contains all HTTP calls.
+- `frontend/src/books/data/book.service.js` contains book HTTP calls.
 - `frontend/src/style.css` defines the Tailwind styles shared across screens.
 
 ## API
 
+All `/api/books*`, `/api/auth/me`, and `/api/auth/logout` endpoints require an `Authorization: Bearer <token>` header obtained from `/api/auth/login` or `/api/auth/register`.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
+| POST | `/api/auth/register` | Register a staff account (`username`, `password`, optional `display_name`) and return `{ token, user }` |
+| POST | `/api/auth/login` | Sign in with `username` and `password` and return `{ token, user }` |
+| POST | `/api/auth/logout` | Revoke the current bearer token (`204 No Content`) |
+| GET | `/api/auth/me` | Return the current authenticated `{ user }` |
 | GET | `/api/books` | List books, with optional `search` and `category` query parameters |
 | POST | `/api/books` | Create a book |
 | GET | `/api/books/<id>` | Read a book |
