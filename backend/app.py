@@ -11,6 +11,7 @@ from routes.borrow_book import blueprint as borrow_book_route
 from routes.delete_book import blueprint as delete_book_route
 from routes.edit_book import blueprint as edit_book_route
 from routes.list_books import blueprint as list_books_route
+from routes.list_loans import blueprint as list_loans_route
 from routes.read_book import blueprint as read_book_route
 from routes.return_book import blueprint as return_book_route
 
@@ -37,6 +38,7 @@ def create_app(config=None):
             abort(404, "Book not found")
 
     app.register_blueprint(list_books_route)
+    app.register_blueprint(list_loans_route)
     app.register_blueprint(add_book_route)
     app.register_blueprint(read_book_route)
     app.register_blueprint(edit_book_route)

@@ -1,0 +1,21 @@
+<div class="mt-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center"
+     ng-if="vm.pagination && vm.pagination.total > 0">
+  <p class="text-sm text-stone-600">{{vm.summary}}</p>
+  <nav class="flex flex-wrap items-center gap-1.5" aria-label="Pagination"
+       ng-if="vm.pagination.total_pages > 1">
+    <button type="button" class="button button-secondary px-3"
+            ng-disabled="vm.pagination.page <= 1"
+            ng-click="vm.selectPage(vm.pagination.page - 1)">Previous</button>
+    <span ng-repeat="entry in vm.pages track by $index">
+      <span class="px-2 text-sm text-stone-500" ng-if="entry === '…'">…</span>
+      <button type="button" class="button px-3"
+              ng-if="entry !== '…'"
+              ng-class="entry === vm.pagination.page ? 'button-primary' : 'button-secondary'"
+              ng-attr-aria-current="{{entry === vm.pagination.page ? 'page' : undefined}}"
+              ng-click="vm.selectPage(entry)">{{entry}}</button>
+    </span>
+    <button type="button" class="button button-secondary px-3"
+            ng-disabled="vm.pagination.page >= vm.pagination.total_pages"
+            ng-click="vm.selectPage(vm.pagination.page + 1)">Next</button>
+  </nav>
+</div>

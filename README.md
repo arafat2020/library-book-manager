@@ -50,7 +50,9 @@ New to Angular or Flask? Read the [contributor walkthrough](docs/working-on-the-
 ## Frontend features
 
 - `frontend/src/main.js` registers the AngularJS module, components, and shared service. `routes.js` maps URLs to page components.
-- `frontend/src/books/catalogue` contains the search, filters, and book list.
+- `frontend/src/books/catalogue` contains search, category filtering, sort order selection, page size and pagination controls, and the book list.
+- `frontend/src/books/loans` contains the library-wide and per-book loan history views with search, status filtering, ordering, and pagination.
+- `frontend/src/books/pagination` contains the shared pagination bar component.
 - `frontend/src/books/editor` contains the shared add and edit form.
 - `frontend/src/books/actions` contains borrow, return, and delete confirmations.
 - `frontend/src/books/data/book.service.js` contains all HTTP calls.
@@ -60,19 +62,17 @@ New to Angular or Flask? Read the [contributor walkthrough](docs/working-on-the-
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/books` | List books, with optional `search` and `category` query parameters |
+| GET | `/api/books` | List paginated books (`items`, `total`, `page`, `per_page`, `total_pages`, `categories`), with optional `search`, `category`, `sort` (`title`, `author`, `published_year`, `created_at`, `status`), `order` (`asc`, `desc`), `page`, and `per_page` query parameters |
 | POST | `/api/books` | Create a book |
 | GET | `/api/books/<id>` | Read a book |
 | PUT | `/api/books/<id>` | Update a book's details |
 | DELETE | `/api/books/<id>` | Delete an available book |
-| POST | `/api/books/<id>/borrow` | Borrow a book using a JSON object with `borrower_name` |
-| POST | `/api/books/<id>/return` | Return a borrowed book |
+| POST | `/api/books/<id>/borrow` | Borrow a book using a JSON object with `borrower_name` and record a loan |
+| POST | `/api/books/<id>/return` | Return a borrowed book and stamp its loan return time |
+| GET | `/api/loans` | List paginated loan history, with optional `book_id`, `search`, `status` (`all`, `borrowed`, `returned`), `order` (`desc`, `asc`), `page`, and `per_page` query parameters |
+| GET | `/api/books/<id>/loans` | List paginated loan history for a specific book |
 
-Create and update requests accept `title`, `author`, `category` (optional), and an integer `published_year` from 1900 through the current year. Errors return a JSON object with an `error` message. Successful deletion returns HTTP 204 with an empty body. The loan and deletion endpoints use conditional SQLAlchemy statements to enforce availability in SQLite.
-
-## Possible improvements
-
-For a larger catalogue, add paginated search and let librarians choose the sort order. Add loan history so staff can review past checkouts and returns.
+Create and update requests accept `title`, `author`, `category` (optional), and an integer `published_year` from 1900 through the current year. Errors return a JSON object with an `error` message. Successful deletion returns HTTP 204 with an empty body; past loan records for a deleted book are retained with `book_id` set to `null`. The loan and deletion endpoints use conditional SQLAlchemy statements to enforce availability in SQLite.
 
 ## AI use
 

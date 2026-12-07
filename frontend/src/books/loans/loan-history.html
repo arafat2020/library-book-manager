@@ -1,0 +1,89 @@
+<section aria-labelledby="loans-heading" ng-attr-aria-busy="{{vm.loading}}">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 id="loans-heading" class="text-3xl font-bold tracking-tight">
+        {{vm.book ? 'Loan history: ' + vm.book.title : 'Loan history'}}
+      </h1>
+      <p class="mt-1 text-sm text-stone-600" ng-if="vm.book">
+        {{vm.book.author}} · {{vm.book.published_year}}
+        <span ng-if="vm.book.category"> · {{vm.book.category}}</span>
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="button button-secondary" ng-if="vm.bookId" href="#!/loans">All loan history</a>
+      <a class="button button-secondary" href="#!/books">Back to catalogue</a>
+    </div>
+  </div>
+
+  <div class="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="sm:col-span-2 lg:col-span-2">
+      <label for="loan-search" class="field-label">
+        {{vm.bookId ? 'Search by borrower' : 'Search by book or borrower'}}
+      </label>
+      <input id="loan-search" type="search" class="field" ng-model="vm.filters.search"
+             ng-model-options="{ debounce: 250 }" ng-change="vm.onFilterChange()">
+    </div>
+    <div>
+      <label for="loan-status" class="field-label">Status</label>
+      <select id="loan-status" class="field" ng-model="vm.filters.status" ng-change="vm.onFilterChange()">
+        <option value="all">All loans</option>
+        <option value="borrowed">Currently borrowed</option>
+        <option value="returned">Returned</option>
+      </select>
+    </div>
+    <div class="lg:col-span-2">
+      <label for="loan-order" class="field-label">Sort by checkout date</label>
+      <select id="loan-order" class="field" ng-model="vm.filters.order" ng-change="vm.onFilterChange()">
+        <option value="desc">Newest checkouts first</option>
+        <option value="asc">Oldest checkouts first</option>
+      </select>
+    </div>
+    <div>
+      <label for="loan-per-page" class="field-label">Per page</label>
+      <select id="loan-per-page" class="field" ng-model="vm.filters.per_page"
+              ng-options="size for size in vm.perPageOptions" ng-change="vm.onFilterChange()">
+      </select>
+    </div>
+  </div>
+
+  <p class="mb-4 text-sm text-stone-600" role="status" ng-if="vm.loading">Loading loan history…</p>
+  <div class="error-message" role="alert" ng-if="vm.error">
+    {{vm.error}} <button class="button button-outline-danger ms-2" ng-click="vm.load()">Retry</button>
+  </div>
+
+  <p class="rounded-xl border border-stone-200 bg-white px-4 py-4 text-stone-600"
+     ng-if="!vm.loading && !vm.error && !vm.loans.length">No loan records found.</p>
+
+  <ul class="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white"
+      ng-if="!vm.error && vm.loans.length">
+    <li class="flex flex-col items-start justify-between gap-3 px-4 py-4 wrap-anywhere sm:flex-row sm:items-center sm:px-5"
+        ng-repeat="loan in vm.loans track by loan.id">
+      <div>
+        <h2 class="mb-1 text-lg font-semibold" ng-if="!vm.bookId">
+          <a class="hover:underline" ng-if="loan.book_id" ng-href="#!/books/{{loan.book_id}}/edit">{{loan.book_title}}</a>
+          <span ng-if="!loan.book_id">{{loan.book_title}}</span>
+          <span class="ms-1 text-xs font-normal text-stone-500" ng-if="!loan.book_id">(Removed from catalogue)</span>
+        </h2>
+        <p class="mb-1 text-sm text-stone-600" ng-if="!vm.bookId">{{loan.book_author}}</p>
+        <p class="mb-2 text-sm text-emerald-950">
+          Borrower: <span class="font-medium">{{loan.borrower_name}}</span>
+        </p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600">
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
+                ng-class="loan.status === 'borrowed' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
+            {{loan.status === 'borrowed' ? 'Borrowed' : 'Returned'}}
+          </span>
+          <span>Checked out: {{loan.borrowed_at | date:'medium'}}</span>
+          <span ng-if="loan.returned_at">Returned: {{loan.returned_at | date:'medium'}}</span>
+          <span ng-if="!loan.returned_at">Not yet returned</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2" ng-if="!vm.bookId && loan.book_id">
+        <a class="button button-secondary px-3" ng-href="#!/books/{{loan.book_id}}/loans">Book loans</a>
+      </div>
+    </li>
+  </ul>
+
+  <pagination-bar class="block" ng-if="!vm.error" pagination="vm.pagination" item-label="loans"
+                  on-page="vm.goToPage(page)"></pagination-bar>
+</section>
