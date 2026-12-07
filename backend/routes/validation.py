@@ -43,3 +43,42 @@ def book_fields():
         "category": category,
         "published_year": year,
     }
+
+
+def _valid_password(data, min_length=1):
+    password = data.get("password")
+    if not isinstance(password, str) or len(password) < min_length:
+        if min_length > 1:
+            abort(400, f"Password must be at least {min_length} characters")
+        abort(400, "Password is required")
+    try:
+        password.encode("utf-8")
+    except UnicodeEncodeError:
+        abort(400, "Password contains invalid Unicode")
+    return password
+
+
+def register_fields():
+    """Validate and normalize registration request JSON."""
+    data = json_object()
+    username = required_text(data, "username")
+    if len(username) < 3 or len(username) > 40 or any(ch.isspace() for ch in username):
+        abort(400, "Username must be 3 to 40 characters without spaces")
+    password = _valid_password(data, min_length=6)
+    display_name = data.get("display_name", "")
+    if not isinstance(display_name, str):
+        abort(400, "Display name must be text")
+    display_name = required_text(data, "display_name") if display_name.strip() else username
+    return {
+        "username": username.lower(),
+        "password": password,
+        "display_name": display_name,
+    }
+
+
+def login_fields():
+    """Validate and normalize login request JSON."""
+    data = json_object()
+    username = required_text(data, "username").lower()
+    password = _valid_password(data, min_length=1)
+    return {"username": username, "password": password}

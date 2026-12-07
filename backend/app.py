@@ -7,6 +7,7 @@ from werkzeug.exceptions import HTTPException
 
 from database import init_database
 from routes.add_book import blueprint as add_book_route
+from routes.auth import blueprint as auth_route
 from routes.borrow_book import blueprint as borrow_book_route
 from routes.delete_book import blueprint as delete_book_route
 from routes.edit_book import blueprint as edit_book_route
@@ -15,6 +16,8 @@ from routes.read_book import blueprint as read_book_route
 from routes.return_book import blueprint as return_book_route
 
 
+import utils.transport
+import utils.session
 def create_app(config=None):
     app = Flask(__name__)
     app.config.from_mapping(
@@ -36,6 +39,7 @@ def create_app(config=None):
         if values and "book_id" in values and values["book_id"] > 2**63 - 1:
             abort(404, "Book not found")
 
+    app.register_blueprint(auth_route)
     app.register_blueprint(list_books_route)
     app.register_blueprint(add_book_route)
     app.register_blueprint(read_book_route)
