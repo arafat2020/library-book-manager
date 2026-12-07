@@ -1,8 +1,9 @@
 from sqlalchemy import insert, literal, select
+from werkzeug.security import generate_password_hash
 
 from app import create_app
 from database import database
-from models import Book
+from models import Book, User
 
 SAMPLE_BOOKS = [
     ("A Brief History of Time", "Stephen Hawking", "Science", 1988),
@@ -28,8 +29,19 @@ def seed(db):
                 values.where(~existing.exists()),
             ))
 
+        existing_user = select(User.id).where(User.username == "librarian")
+        user_values = select(
+            literal("librarian"),
+            literal("Head Librarian"),
+            literal(generate_password_hash("library123")),
+        )
+        db.execute(insert(User).from_select(
+            ["username", "display_name", "password_hash"],
+            user_values.where(~existing_user.exists()),
+        ))
+
 
 if __name__ == "__main__":
     with create_app().app_context():
         seed(database())
-    print("Sample books are ready.")
+    print("Sample books and demo staff account are ready.")

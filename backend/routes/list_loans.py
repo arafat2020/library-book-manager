@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from services.list_loans import list_loans
 
+from .auth_guard import require_auth
 from .validation import parse_choice, parse_positive_int
 
 
@@ -25,6 +26,7 @@ def _query_loans(book_id=None):
 
 
 @blueprint.get("/api/loans")
+@require_auth
 def handle_all():
     book_id_raw = request.args.get("book_id")
     book_id = (
@@ -36,5 +38,6 @@ def handle_all():
 
 
 @blueprint.get("/api/books/<int:book_id>/loans")
+@require_auth
 def handle_book(book_id):
     return _query_loans(book_id=book_id)
