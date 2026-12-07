@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from services.list_books import SORT_COLUMNS, list_books
 
+from .auth_guard import require_auth
 from .validation import parse_choice, parse_positive_int
 
 
@@ -9,6 +10,7 @@ blueprint = Blueprint("list_books", __name__)
 
 
 @blueprint.get("/api/books")
+@require_auth
 def handle():
     search = request.args.get("search", "").strip()
     category = request.args.get("category", "").strip()

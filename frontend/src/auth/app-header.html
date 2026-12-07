@@ -1,0 +1,24 @@
+<header class="bg-emerald-950 text-white">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+    <a class="font-semibold focus-visible:outline-white"
+       ng-href="{{vm.isAuthenticated() ? '#!/books' : '#!/login'}}">Library Book Manager</a>
+
+    <nav class="flex flex-wrap items-center gap-4 text-sm font-medium" aria-label="Main navigation"
+         ng-if="vm.isAuthenticated()">
+      <a class="text-emerald-100 hover:text-white focus-visible:outline-white" href="#!/books">Catalogue</a>
+      <a class="text-emerald-100 hover:text-white focus-visible:outline-white" href="#!/loans">Loan history</a>
+      <span class="text-emerald-200/90" ng-if="vm.user()">{{vm.user().display_name}}</span>
+      <button type="button"
+              class="rounded-md border border-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 enabled:cursor-pointer disabled:opacity-50 focus-visible:outline-white"
+              ng-click="vm.logout()" ng-disabled="vm.loggingOut">
+        {{vm.loggingOut ? 'Signing out…' : 'Sign out'}}
+      </button>
+    </nav>
+
+    <nav class="flex items-center gap-4 text-sm font-medium" aria-label="Authentication navigation"
+         ng-if="!vm.isAuthenticated()">
+      <a class="text-emerald-100 hover:text-white focus-visible:outline-white" href="#!/login">Sign in</a>
+      <a class="text-emerald-100 hover:text-white focus-visible:outline-white" href="#!/register">Create account</a>
+    </nav>
+  </div>
+</header>

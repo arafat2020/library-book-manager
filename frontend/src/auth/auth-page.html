@@ -1,0 +1,64 @@
+<section class="mx-auto max-w-md rounded-xl border border-stone-200 bg-white p-6"
+         aria-labelledby="auth-heading">
+  <h1 id="auth-heading" class="mb-2 text-2xl font-bold tracking-tight">
+    {{vm.isRegister ? 'Create staff account' : 'Staff sign in'}}
+  </h1>
+  <p class="mb-5 text-sm text-stone-600">
+    {{vm.isRegister
+      ? 'Register an account to manage the catalogue and review loan history.'
+      : 'Sign in to manage books, loans, and return history.'}}
+  </p>
+
+  <form name="authForm" ng-submit="vm.submit(authForm)" novalidate>
+    <fieldset ng-disabled="vm.working">
+      <div class="mb-3">
+        <label for="username" class="field-label">Username</label>
+        <input id="username" name="username" class="field" autocomplete="username"
+               ng-model="vm.credentials.username" ng-minlength="3" ng-maxlength="40"
+               ng-pattern="/^\S+$/" required aria-describedby="username-error">
+        <p id="username-error" class="mt-1 text-sm text-red-800"
+           ng-if="(authForm.username.$touched || authForm.$submitted) && authForm.username.$invalid">
+          Enter a username (3–40 characters, no spaces).
+        </p>
+      </div>
+
+      <div class="mb-3" ng-if="vm.isRegister">
+        <label for="display-name" class="field-label">Display name <span class="text-stone-600">(optional)</span></label>
+        <input id="display-name" name="displayName" class="field" autocomplete="name"
+               ng-model="vm.credentials.displayName">
+      </div>
+
+      <div class="mb-4">
+        <label for="password" class="field-label">Password</label>
+        <input id="password" name="password" type="password" class="field"
+               ng-attr-autocomplete="{{vm.isRegister ? 'new-password' : 'current-password'}}"
+               ng-model="vm.credentials.password" ng-minlength="vm.isRegister ? 6 : 1"
+               required aria-describedby="password-error">
+        <p id="password-error" class="mt-1 text-sm text-red-800"
+           ng-if="(authForm.password.$touched || authForm.$submitted) && authForm.password.$invalid">
+          {{vm.isRegister ? 'Enter a password of at least 6 characters.' : 'Enter your password.'}}
+        </p>
+      </div>
+    </fieldset>
+
+    <p class="error-message" role="alert" ng-if="vm.error">{{vm.error}}</p>
+
+    <button type="submit" class="button button-primary w-full" ng-disabled="vm.working">
+      {{vm.working
+        ? (vm.isRegister ? 'Creating account…' : 'Signing in…')
+        : (vm.isRegister ? 'Create account' : 'Sign in')}}
+    </button>
+  </form>
+
+  <p class="mt-4 text-center text-sm text-stone-600" ng-if="!vm.isRegister">
+    Need a staff account?
+    <a class="font-medium text-emerald-800 hover:underline" href="#!/register">Create one</a>
+  </p>
+  <p class="mt-4 text-center text-sm text-stone-600" ng-if="vm.isRegister">
+    Already have an account?
+    <a class="font-medium text-emerald-800 hover:underline" href="#!/login">Sign in</a>
+  </p>
+  <p class="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-center text-xs text-stone-600" ng-if="!vm.isRegister">
+    Seeded demo account: <code>librarian</code> / <code>library123</code>
+  </p>
+</section>
