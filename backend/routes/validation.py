@@ -43,3 +43,29 @@ def book_fields():
         "category": category,
         "published_year": year,
     }
+
+
+def parse_positive_int(raw_value, name, default, max_value=None):
+    """Parse an optional query parameter into a positive integer within bounds."""
+    if raw_value is None or not raw_value.strip():
+        return default
+    try:
+        value = int(raw_value.strip())
+    except ValueError:
+        abort(400, f"{name} must be a positive integer")
+    if value < 1 or (max_value is not None and value > max_value):
+        if max_value is not None:
+            abort(400, f"{name} must be an integer between 1 and {max_value}")
+        abort(400, f"{name} must be a positive integer")
+    return value
+
+
+def parse_choice(raw_value, name, allowed, default):
+    """Parse an optional query parameter against a fixed set of lowercase choices."""
+    if raw_value is None or not raw_value.strip():
+        return default
+    value = raw_value.strip().lower()
+    if value not in allowed:
+        options = ", ".join(sorted(allowed))
+        abort(400, f"{name} must be one of: {options}")
+    return value
