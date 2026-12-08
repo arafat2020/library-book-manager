@@ -21,7 +21,7 @@ class Book(Base):
     category: Mapped[str] = mapped_column(Text, server_default="")
     published_year: Mapped[int]
     is_borrowed: Mapped[bool] = mapped_column(Boolean, server_default=text("0"))
-    borrower_name: Mapped[str | None] = mapped_column(Text)
+    borrower_id: Mapped[int | None] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(
         Text, server_default=text("(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))")
     )

@@ -11,13 +11,15 @@ The frontend uses AngularJS 1.8.3 with ngRoute. Vite runs the development server
 
 ## Install, seed, and run
 
-In one terminal, start the API from the repository root.
+In one PowerShell terminal, start the API from the repository root. On this
+machine, invoke uv through Python and Flask as a module: the `uv` command is
+not on `PATH`, and App Control blocks the generated `flask` launcher.
 
 ```sh
 cd backend
-uv sync --locked
-uv run --locked python seed.py
-uv run --locked flask --app app run
+py -m uv sync --locked
+py -m uv run --locked python seed.py
+py -m uv run --locked python -m flask --app app run
 ```
 
 Flask serves the API on port 5000. SQLAlchemy maps books to the SQLite database, which defaults to `backend/instance/library.sqlite3` and is created on startup. The seed script adds ten sample books and can be rerun without duplicating them. Set `LIBRARY_DB` before seeding and starting Flask to use a different database file.

@@ -43,3 +43,12 @@ def book_fields():
         "category": category,
         "published_year": year,
     }
+
+def member_fields():
+    data = json_object()
+    name = required_text(data, "name")
+    phone = required_text(data, "phone")
+    return {
+        "name": name,
+        "phone": phone,
+    }

@@ -13,8 +13,12 @@ from routes.edit_book import blueprint as edit_book_route
 from routes.list_books import blueprint as list_books_route
 from routes.read_book import blueprint as read_book_route
 from routes.return_book import blueprint as return_book_route
+from routes.get_members import blueprint as get_members_route
+from routes.add_member import blueprint as add_member_route
 
 
+import utils.transport
+import utils.session
 def create_app(config=None):
     app = Flask(__name__)
     app.config.from_mapping(
@@ -43,5 +47,7 @@ def create_app(config=None):
     app.register_blueprint(delete_book_route)
     app.register_blueprint(borrow_book_route)
     app.register_blueprint(return_book_route)
+    app.register_blueprint(get_members_route)
+    app.register_blueprint(add_member_route)
 
     return app

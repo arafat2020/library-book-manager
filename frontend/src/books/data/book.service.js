@@ -16,8 +16,10 @@ export function BookService($http, $q) {
     add: data => request('POST', '', { data }),
     edit: (id, data) => request('PUT', '/' + id, { data }),
     remove: id => request('DELETE', '/' + id),
-    borrow: (id, name) => request('POST', '/' + id + '/borrow', { data: { borrower_name: name } }),
-    returnBook: id => request('POST', '/' + id + '/return')
+    borrow: (id, borrower_id) => request('POST', '/' + id + '/borrow', { data: { borrower_id } }),
+    returnBook: (id) => request('POST', '/' + id + '/return'),
+    getMembers: () => request('GET', '/members'),
+    addMember: data => request('POST', '/members', { data }),
   };
 }
 
